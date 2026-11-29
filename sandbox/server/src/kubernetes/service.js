@@ -18,7 +18,7 @@ export const createService = async (sandboxId) => {
         {
           protocol: "TCP",
           port: 80,
-          targetPort: 5173,
+          targetPort: 3000,
         },
       ],
       type: "ClusterIP",
