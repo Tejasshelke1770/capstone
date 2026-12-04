@@ -16,7 +16,9 @@ app.get("/api/status/readyz", (req, res) => {
 });
 
 const proxies = {};
+const agentProxies = {};
 
+//send req to service which will forward req to pod which has port 80
 const getProxy = (sandboxId) => {
   const target = `http://sandbox-service-${sandboxId}`;
 
@@ -30,12 +32,30 @@ const getProxy = (sandboxId) => {
   return proxies[sandboxId];
 };
 
+//send req to service which will forward req to pod which has port 3000
+const getAgentProxy = (sandboxId) => {
+  const target = `http://sandbox-service-${sandboxId}:3000`;
+
+  if (!agentProxies[sandboxId]) {
+    agentProxies[sandboxId] = createProxyMiddleware({
+      target: target,
+      changeOrigin: true,
+      ws: true,
+    });
+  }
+  return agentProxies[sandboxId];
+};
+
 // it take req and forward to target
 app.use((req, res, next) => {
   const host = req.headers.host;
   const sandboxId = host.split(".")[0];
 
-  return getProxy(sandboxId)(req, res, next);
+  if (host.split(".")[1] === "agent") {
+    return getAgentProxy(sandboxId)(req, res, next);
+  } else if (host.split(".")[1] === "preview") {
+    return getProxy(sandboxId)(req, res, next);
+  }
 });
 
 export default app;

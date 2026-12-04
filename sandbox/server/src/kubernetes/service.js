@@ -5,20 +5,27 @@ export const createService = async (sandboxId) => {
     metadata: {
       name: `sandbox-service-${sandboxId}`,
       labels: {
-        app: "sandbox",
+        app: "sandbox-runtime",
         sandboxId: sandboxId,
       },
     },
     spec: {
       selector: {
-        app: "sandbox",
+        app: "sandbox-runtime",
         sandboxId: sandboxId,
       },
       ports: [
         {
+          name: "http",
           protocol: "TCP",
           port: 80,
+          targetPort: 5173,
+        },
+        {
+          name: "agent-http",
+          port: 3000,
           targetPort: 3000,
+          protocol: "TCP",
         },
       ],
       type: "ClusterIP",
