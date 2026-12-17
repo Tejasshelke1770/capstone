@@ -1,0 +1,70 @@
+apiVersion: skaffold/v4beta13
+kind: Config
+
+# Build step: define the container images that Skaffold must build.
+build:
+  tagPolicy:
+    sha256: {}   
+    
+  artifacts: 
+    # Build the AI orchestration service image.
+    - image: ai-orchestration
+      context: ai-orchestration
+      docker:
+        dockerfile: dockerfile
+      sync:
+        infer:
+          - "src/**"
+
+    # Build the sandbox agent image.
+    - image: agent
+      context: sandbox/agent
+      docker:
+        dockerfile: dockerfile
+
+    # Build the sandbox router image.
+    - image: router
+      context: sandbox/router
+      docker:
+        dockerfile: dockerfile
+
+    # Build the sandbox API server image.
+    - image: sandbox
+      context: sandbox/server
+      docker:
+        dockerfile: dockerfile
+
+    # Build the frontend template image.
+    - image: template
+      context: sandbox/template
+      docker:
+        dockerfile: dockerfile
+
+# Manifest step: list the Kubernetes YAML files that Skaffold should deploy.
+manifests:
+  rawYaml:
+    - k8s/ai-deployment.yml
+    - k8s/ai-service.yml
+    - k8s/sandbox-deployment.yml
+    - k8s/sandbox-service.yml
+    - k8s/ingress.yml
+    - k8s/router-deployment.yml
+    - k8s/router-service.yml
+    # rbac.yml intentionally excluded — Skaffold has a bug handling the
+    # immutable roleRef field on RoleBinding. Apply this manually instead:
+    #   kubectl apply -f k8s/rbac.yml
+    # Re-run that command any time rbac.yml's contents change.
+
+# How this file works:
+# 1. Skaffold reads each image artifact and builds it from its listed context
+#    and Dockerfile.
+# 2. Skaffold tags and deploys the built images according to the Kubernetes
+#    manifests listed in the manifests.rawYaml section.
+# 3. When development mode is used, Skaffold can watch source files, rebuild
+#    changed images, and redeploy them automatically.
+#
+# Why use this file:
+# Skaffold provides a local workflow for building multiple Docker images and
+# deploying them together to Kubernetes. It keeps build and deployment settings
+# in one place, reducing the need to run separate docker build and kubectl
+# apply commands repeatedly.

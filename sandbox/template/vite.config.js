@@ -9,5 +9,10 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     allowedHosts: true,
+  },
+  watch:{
+    usePolling: true,
+    interval: 300,
+    ignored : ["node_modules"]
   }
 })
